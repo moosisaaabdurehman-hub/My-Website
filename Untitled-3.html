@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Moosisaa Abdurehman — AI Visual Studio</title>
+  <meta name="description" content="Moosisaa Abdurehman — AI visual studio inspired by Leonardo AI. Prompt, generate, preview, upscale and download images." />
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--brand1:#6366F1;--neon:#14F195}
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#081028;color:#e6eef8;}
+    .glass{backdrop-filter: blur(10px); background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.06); border-radius:1rem;}
+    .shadow-neon{box-shadow:0 10px 30px rgba(20,241,149,0.06);}
+    .btn-brand{background:linear-gradient(90deg,var(--brand1),#4f46e5); color:white}
+    .badge{background: rgba(255,255,255,0.04); padding:.25rem .5rem; border-radius:999px; font-size:.75rem;}
+    /* small animations */
+    .fade-up { transform: translateY(10px); opacity:0; transition: all .45s ease; }
+    .fade-up.show { transform: translateY(0); opacity:1; }
+  </style>
+</head>
+<body class="min-h-screen"><body><!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Moosisaa Abdurehman — Wallpapers Hub (Anime & More)</title>
+  <meta name="description" content="Wallpapers Hub — Anime, Games, Movies. Download HD & 4K wallpapers. Login with Google/Twitter/Microsoft/Apple." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase (compat libraries) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root{--orange:#FF8C42;--glass-bg:rgba(255,255,255,0.04)}
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#071428 0%,#081028 100%);color:#e6eef8}
+    .glass{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:var(--glass-bg);border:1px solid rgba(255,255,255,0.04);border-radius:12px}
+    .btn-or{background:var(--orange);color:#111;font-weight:600;border-radius:10px;padding:.6rem 1rem}
+    .badge{background:rgba(255,255,255,0.04);padding:.2rem .5rem;border-radius:999px;font-size:.76rem}
+    .hide{display:none}
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 glass px-6 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-lg flex items-center justify-center bg-gradient-to-br from-indigo-600 to-teal-400">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2l4 7H8l4-7zM12 22l-4-7h8l-4 7z" stroke="white" stroke-width="1"/></svg>
+        </div>
+        <div>
+          <div class="font-semibold text-lg">Moosisaa Abdurehman</div>
+          <div class="text-xs text-white/60 -mt-1">Wallpapers Hub — Anime & More</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <input id="search" type="search" placeholder="Search (e.g. Naruto, Demon Slayer)" class="px-3 py-2 rounded-lg bg-white/5 outline-none text-sm w-64">
+        <select id="category" class="px-3 py-2 rounded-lg bg-white/5 text-sm">
+          <option value="all">All Categories</option>
+        </select>
+
+        <!-- Auth buttons -->
+        <div id="authControls" class="flex items-center gap-2">
+          <button id="btnGoogle" class="btn-or">Google</button>
+          <button id="btnTwitter" class="btn-or">Twitter</button>
+          <button id="btnMicrosoft" class="btn-or">Microsoft</button>
+          <button id="btnApple" class="btn-or">Apple</button>
+          <button id="btnInsta" class="btn-or">Instagram</button>
+        </div>
+
+        <div id="userBox" class="hidden items-center gap-2">
+          <img id="userPic" src="" alt="user" class="w-8 h-8 rounded-full">
+          <span id="userName" class="text-sm"></span>
+          <button id="btnLogout" class="px-3 py-1 rounded bg-white/6 text-sm">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-7xl mx-auto px-6 py-12 text-center">
+    <h1 class="text-3xl sm:text-4xl font-extrabold">Wallpapers Hub — 120+ HD Anime & Game Wallpapers</h1>
+    <p class="text-white/70 mt-3 max-w-2xl mx-auto">Browse curated HD wallpapers — Demon Slayer, Naruto, Dragon Ball, Bleach, Yu-Gi-Oh!, Free Fire and many categories. Click preview then Download.</p>
+  </section>
+
+  <!-- Controls -->
+  <section class="max-w-7xl mx-auto px-6 pb-6">
+    <div class="flex items-center justify-between">
+      <div class="flex gap-3">
+        <button id="loadMore" class="px-4 py-2 bg-white/6 rounded">Load more</button>
+        <button id="reset" class="px-4 py-2 bg-white/6 rounded">Reset</button>
+      </div>
+      <div class="text-sm text-white/60">Showing <span id="count">0</span> wallpapers</div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <main class="max-w-7xl mx-auto px-6 pb-20">
+    <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+    <div class="mt-6 text-center">
+      <button id="loadMoreBtn" class="px-4 py-2 bg-orange-500 text-black rounded">Load More Wallpapers</button>
+    </div>
+  </main>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-6">
+    <div class="max-w-5xl w-full bg-black/90 rounded-lg overflow-hidden">
+      <div class="p-3 flex items-center justify-between">
+        <div id="lbTitle" class="text-sm"></div>
+        <div class="flex gap-2">
+          <a id="lbDownload" href="#" download class="px-3 py-1 bg-orange-500 text-black rounded">Download HD</a>
+          <button id="lbClose" class="px-3 py-1 bg-white/6 rounded">Close</button>
+        </div>
+      </div>
+      <img id="lbImg" src="" alt="preview" class="w-full h-[70vh] object-contain bg-black"/>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-6 py-8 text-center text-white/60">© <span id="year"></span> Moosisaa Abdurehman — Wallpapers Hub</footer>
+
+<script>
+/* ============================
+   NOTE about Firebase:
+   - Replace the firebaseConfig object below with your Firebase project's config.
+   - In Firebase Console: enable Authentication -> Google, Twitter, Apple, Microsoft (OAuth).
+   - For Instagram: Firebase doesn't provide built-in Instagram provider; you'll need a custom OAuth flow.
+   ============================ */
+
+// --- Firebase init (replace with your config) ---
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY_HERE",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// --- UI elements ---
+const grid = document.getElementById('grid');
+const countEl = document.getElementById('count');
+const loadMoreBtn = document.getElementById('loadMoreBtn');
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lbImg');
+const lbTitle = document.getElementById('lbTitle');
+const lbDownload = document.getElementById('lbDownload');
+const lbClose = document.getElementById('lbClose');
+document.getElementById('year').textContent = new Date().getFullYear();
+
+lbClose.addEventListener('click', ()=>{ lb.classList.add('hidden'); lbImg.src=''; });
+
+// --- Authentication buttons ---
+const btnGoogle = document.getElementById('btnGoogle');
+const btnTwitter = document.getElementById('btnTwitter');
+const btnMicrosoft = document.getElementById('btnMicrosoft');
+const btnApple = document.getElementById('btnApple');
+const btnInsta = document.getElementById('btnInsta');
+const userBox = document.getElementById('userBox');
+const authControls = document.getElementById('authControls');
+const userName = document.getElementById('userName');
+const userPic = document.getElementById('userPic');
+const btnLogout = document.getElementById('btnLogout');
+
+btnGoogle.addEventListener('click', async ()=>{
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try{ const res = await auth.signInWithPopup(provider); showUser(res.user); } catch(e){ alert(e.message); }
+});
+btnTwitter.addEventListener('click', async ()=>{
+  const provider = new firebase.auth.TwitterAuthProvider();
+  try{ const res = await auth.signInWithPopup(provider); showUser(res.user); } catch(e){ alert(e.message); }
+});
+btnMicrosoft.addEventListener('click', async ()=>{
+  const provider = new firebase.auth.OAuthProvider('microsoft.com');
+  try{ const res = await auth.signInWithPopup(provider); showUser(res.user); } catch(e){ alert(e.message); }
+});
+btnApple.addEventListener('click', async ()=>{
+  const provider = new firebase.auth.OAuthProvider('apple.com');
+  try{ const res = await auth.signInWithPopup(provider); showUser(res.user); } catch(e){ alert(e.message); }
+});
+btnInsta.addEventListener('click', ()=>{
+  alert('Instagram requires a custom OAuth setup. See Instagram Basic Display / OAuth docs and implement server-side exchange. Firebase does not provide a built-in Instagram provider.');
+});
+
+btnLogout.addEventListener('click', ()=>{ auth.signOut(); });
+
+// on auth state change
+auth.onAuthStateChanged(user=>{
+  if(user) showUser(user);
+  else { userBox.classList.add('hidden'); authControls.classList.remove('hidden'); }
+});
+function showUser(user){
+  authControls.classList.add('hidden');
+  userBox.classList.remove('hidden');
+  userName.textContent = user.displayName || user.email || 'User';
+  userPic.src = user.photoURL || 'https://picsum.photos/seed/user/200/200';
+}
+
+/* ============================
+   WALLPAPERS DATA
+   - We'll generate a large list (120+) using picsum seeds for placeholders.
+   - Each item: {id, category, title, src}
+   - Replace src with your hosted HD files (e.g., /wallpapers/dragonball1.jpg) for offline usage.
+   ============================ */
+
+const baseCategories = [
+  'Demon Slayer','Naruto','Naruto Shippuden','Dragon Ball','Bleach','Yu-Gi-Oh',
+  'One Piece','Attack on Titan','Free Fire','PUBG','FIFA','GTA','Cyberpunk','Sci-Fi','Abstract'
+];
+
+const wallpapers = [];
+let idCounter = 1;
+// Create 8 items per category -> ~120 items
+baseCategories.forEach((cat,ci)=>{
+  for(let i=1;i<=8;i++){
+    const seed = `${cat.replace(/\s+/g,'')}-${i}`;
+    // picsum.photos seeded images (size 1600x1000 for HD feel)
+    const src = `https://picsum.photos/seed/${encodeURIComponent(seed)}/1600/1000`;
+    wallpapers.push({
+      id: 'wp' + (idCounter++),
+      category: cat,
+      title: `${cat} Wallpaper #${i}`,
+      src
+    });
+  }
+});
+
+// Pagination
+let perPage = 24;
+let page = 0;
+let filtered = wallpapers.slice();
+
+// Populate category select
+const categorySel = document.getElementById('category');
+const categories = ['all', ...Array.from(new Set(wallpapers.map(w=>w.category)))];
+categories.forEach(c=>{
+  const opt = document.createElement('option'); opt.value = c; opt.textContent = c; categorySel.appendChild(opt);
+});
+
+// Render chunk
+function renderChunk(){
+  const start = page*perPage;
+  const end = start + perPage;
+  const chunk = filtered.slice(start,end);
+  chunk.forEach(w=>{
+    const card = document.createElement('div');
+    card.className = 'glass overflow-hidden rounded-lg';
+    card.innerHTML = `
+      <div class="h-56 bg-black/10 relative">
+        <img data-src="${w.src}" alt="${w.title}" class="w-full h-full object-cover lazy">
+      </div>
+      <div class="p-3 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-medium">${w.title}</div>
+          <div class="text-xs text-white/60">${w.category}</div>
+        </div>
+        <div class="flex gap-2">
+          <a href="${w.src}" download class="px-2 py-1 bg-orange-500 text-black rounded text-xs">Download</a>
+          <button class="previewBtn px-2 py-1 bg-white/6 rounded text-xs" data-src="${w.src}" data-title="${w.title}">Preview</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  page++;
+  countEl.textContent = filtered.length;
+  lazyLoad();
+  attachPreviews();
+  if(page*perPage >= filtered.length) loadMoreBtn.classList.add('hidden');
+}
+
+// Lazy load images (simple)
+function lazyLoad(){
+  document.querySelectorAll('img.lazy').forEach(img=>{
+    if(!img.dataset.loaded){ img.src = img.dataset.src; img.dataset.loaded = '1'; }
+  });
+}
+
+// Preview attaches
+function attachPreviews(){
+  document.querySelectorAll('.previewBtn').forEach(b=>{
+    b.onclick = ()=>{
+      const src = b.dataset.src; const title = b.dataset.title;
+      lbImg.src = src; lbTitle.textContent = title; lbDownload.href = src;
+      lb.classList.remove('hidden'); lb.classList.add('flex');
+    };
+  });
+}
+
+// Filter + search
+document.getElementById('search').addEventListener('input', applyFilters);
+categorySel.addEventListener('change', applyFilters);
+document.getElementById('reset').addEventListener('click', ()=>{
+  document.getElementById('search').value = '';
+  categorySel.value = 'all';
+  applyFilters();
+});
+
+function applyFilters(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const c = categorySel.value;
+  filtered = wallpapers.filter(w=> (c==='all' || w.category===c) && (q==='' || w.title.toLowerCase().includes(q) || w.category.toLowerCase().includes(q)));
+  // reset
+  grid.innerHTML = ''; page = 0; loadMoreBtn.classList.remove('hidden'); renderChunk();
+}
+
+// Load more button
+loadMoreBtn.addEventListener('click', renderChunk);
+
+// initial render
+renderChunk();
+
+/* Optional: Save user downloads or favorites to Firestore (example)
+if(user logged in) you can store actions:
+db.collection('downloads').add({uid: user.uid, wallpaperId: w.id, timestamp: firebase.firestore.FieldValue.serverTimestamp()})
+*/
+
+// Accessibility: Esc closes lightbox
+window.addEventListener('keydown', e=>{ if(e.key==='Escape'){ lb.classList.add('hidden'); lbImg.src=''; }});
+
+</script>
+</body>
+</html>
+</body>
+
+  <!-- Header -->
+  <header class="w-full sticky top-0 z-50 backdrop-blur glass px-6 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <a class="flex items-center gap-3" href="#">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-gradient-to-br from-indigo-600 to-teal-400">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2l4 7H8l4-7zM12 22l-4-7h8l-4 7z" stroke="white" stroke-width="1"/></svg>
+        </div>
+        <div>
+          <div class="font-semibold">Moosisaa Abdurehman</div>
+          <div class="text-xs text-white/60 -mt-1">AI Visual Studio</div>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a href="#features" class="hover:text-indigo-300">Features</a>
+        <a href="#studio" class="hover:text-indigo-300">Studio</a>
+        <a href="#gallery" class="hover:text-indigo-300">Gallery</a>
+        <a href="#pricing" class="hover:text-indigo-300">Pricing</a>
+        <a href="#faq" class="hover:text-indigo-300">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button id="openLogin" class="px-4 py-2 badge">Sign in</button>
+        <a href="#studio" class="px-4 py-2 btn-brand rounded-xl shadow-neon">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-7xl mx-auto px-6 py-20">
+    <div class="grid lg:grid-cols-2 gap-10 items-center">
+      <div>
+        <div class="badge inline-flex items-center gap-2 mb-4"><span class="w-2 h-2 rounded-full bg-neon"></span> AI Studio • Real-time previews</div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight">Create stunning visuals with text prompts — fast, precise, and beautiful.</h1>
+        <p class="mt-4 text-white/70 max-w-xl">Inspired by the best visual AI studios, this template includes a prompt canvas, quick presets, upscale tools, gallery and download. Try the demo generator below (client-side mock).</p>
+
+        <div class="mt-6 flex gap-3">
+          <a href="#studio" class="px-5 py-3 btn-brand rounded-xl">Open Studio</a>
+          <a href="#gallery" class="px-5 py-3 glass rounded-xl">View Gallery</a>
+        </div>
+
+        <div class="mt-6 text-sm text-white/60 flex gap-6">
+          <div>• Real-time previews</div>
+          <div>• HD exports</div>
+          <div>• API-ready</div>
+        </div>
+      </div>
+
+      <!-- Right: Quick demo card -->
+      <div class="glass p-6 shadow-neon">
+        <div class="flex items-center justify-between">
+          <div class="text-sm text-white/70">Prompt Canvas</div>
+          <div class="text-xs text-white/50">v1.0</div>
+        </div>
+
+        <textarea id="prompt" class="w-full mt-4 p-4 bg-transparent border border-white/6 rounded-lg h-28 resize-none" placeholder="e.g. futuristic city skyline, neon lights, cinematic — ultra-detailed"></textarea>
+
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button class="px-3 py-1 badge" data-preset="cinematic">Cinematic</button>
+          <button class="px-3 py-1 badge" data-preset="fantasy">Fantasy</button>
+          <button class="px-3 py-1 badge" data-preset="sci-fi">Sci-Fi</button>
+          <button class="px-3 py-1 badge" data-preset="portrait">Portrait</button>
+        </div>
+
+        <div class="mt-4 flex gap-3">
+          <select id="aspect" class="bg-white/5 text-white/80 px-3 py-2 rounded-lg">
+            <option value="16:9">16:9</option>
+            <option value="4:3">4:3</option>
+            <option value="1:1">1:1</option>
+            <option value="9:16">9:16 (vertical)</option>
+          </select>
+
+          <select id="quality" class="bg-white/5 text-white/80 px-3 py-2 rounded-lg">
+            <option value="hd">HD</option>
+            <option value="4k">4K</option>
+          </select>
+
+          <button id="generate" class="ml-auto px-4 py-2 btn-brand rounded-lg">Generate</button>
+        </div>
+
+        <div id="genProgress" class="mt-4 hidden">
+          <div class="text-sm text-white/60">Generating…</div>
+          <div class="w-full bg-white/6 rounded mt-2 h-3 overflow-hidden">
+            <div id="progBar" class="h-3 bg-neon w-0"></div>
+          </div>
+        </div>
+
+        <div id="genResult" class="mt-4 grid grid-cols-2 gap-3 hidden">
+          <!-- generated images will appear here -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="max-w-7xl mx-auto px-6 py-12">
+    <h2 class="text-2xl font-semibold">Features</h2>
+    <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="glass p-4">
+        <h3 class="font-semibold">Prompt Presets</h3>
+        <p class="text-white/60 text-sm mt-2">Save and reuse your best prompts.</p>
+      </div>
+      <div class="glass p-4">
+        <h3 class="font-semibold">Upscale & Variations</h3>
+        <p class="text-white/60 text-sm mt-2">HD upscaling and creative variations in one click.</p>
+      </div>
+      <div class="glass p-4">
+        <h3 class="font-semibold">Private Galleries</h3>
+        <p class="text-white/60 text-sm mt-2">Save, share, and manage your assets.</p>
+      </div>
+      <div class="glass p-4">
+        <h3 class="font-semibold">API Access</h3>
+        <p class="text-white/60 text-sm mt-2">Integrate generation into apps and pipelines.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Studio / Gallery -->
+  <section id="gallery" class="max-w-7xl mx-auto px-6 py-12">
+    <div class="flex items-center justify-between">
+      <h2 class="text-2xl font-semibold">Gallery</h2>
+      <div class="text-sm text-white/60">Preview, download or upscale</div>
+    </div>
+
+    <div id="galleryGrid" class="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <!-- sample gallery items (placeholders) -->
+    </div>
+
+    <div class="mt-6 text-center">
+      <button id="loadGallery" class="px-4 py-2 glass rounded-lg">Load sample gallery</button>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="max-w-7xl mx-auto px-6 py-12">
+    <h2 class="text-2xl font-semibold">Pricing</h2>
+    <div class="mt-6 grid md:grid-cols-3 gap-6">
+      <div class="glass p-6">
+        <h3 class="text-lg font-semibold">Free</h3>
+        <p class="text-white/60 text-sm mt-2">50 generations / month • Community models</p>
+      </div>
+      <div class="glass p-6 border-2 border-neon">
+        <h3 class="text-lg font-semibold">Pro</h3>
+        <p class="text-white/60 text-sm mt-2">1500 generations / month • Priority queue • HD exports</p>
+      </div>
+      <div class="glass p-6">
+        <h3 class="text-lg font-semibold">Studio</h3>
+        <p class="text-white/60 text-sm mt-2">Custom plans for teams • SLA & SSO</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="max-w-7xl mx-auto px-6 py-12">
+    <h2 class="text-2xl font-semibold">FAQ</h2>
+    <div class="mt-4 space-y-3">
+      <details class="glass p-4"><summary>How do I change the prompt?</summary><p class="mt-2 text-white/60">Type the prompt into the canvas and press Generate.</p></details>
+      <details class="glass p-4"><summary>Can I download images?</summary><p class="mt-2 text-white/60">Yes — click Download on any preview image.</p></details>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-6 py-8 text-center text-white/60">
+    © <span id="year"></span> Moosisaa Abdurehman — AI Visual Studio
+  </footer>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-6 z-50">
+    <div class="max-w-4xl w-full bg-black/90 rounded-lg overflow-hidden">
+      <div class="p-3 text-right">
+        <button id="closeLight" class="px-3 py-1 glass rounded">Close</button>
+      </div>
+      <img id="lightImg" class="w-full h-[70vh] object-contain bg-black" src="" alt="preview">
+      <div class="p-4 flex items-center justify-between">
+        <div id="lightTitle" class="text-sm"></div>
+        <div class="flex gap-2">
+          <a id="lightDownload" class="px-4 py-2 btn-brand rounded" href="#" download>Download</a>
+          <button id="lightUpscale" class="px-4 py-2 glass rounded">Upscale</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // small helpers
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Demo presets
+  document.querySelectorAll('[data-preset]').forEach(btn=>{
+    btn.onclick = ()=>{ document.getElementById('prompt').value = btn.dataset.preset + ' style'; };
+  });
+
+  // Simple mock generation (client side simulation)
+  const generateBtn = document.getElementById('generate');
+  const genProgress = document.getElementById('genProgress');
+  const progBar = document.getElementById('progBar');
+  const genResult = document.getElementById('genResult');
+
+  function simulateGeneration(prompt, aspect, quality){
+    // show progress
+    genProgress.classList.remove('hidden');
+    progBar.style.width = '0%';
+    genResult.classList.add('hidden');
+    let p=0;
+    const iv = setInterval(()=>{
+      p += Math.random()*20;
+      progBar.style.width = Math.min(100,p)+'%';
+      if(p>=100){
+        clearInterval(iv);
+        genProgress.classList.add('hidden');
+        // produce 4 mock images (use placeholders or local files)
+        genResult.innerHTML = '';
+        for(let i=0;i<4;i++){
+          const w = document.createElement('div');
+          w.className = 'relative rounded-lg overflow-hidden';
+          const img = document.createElement('img');
+          // use picsum for decent placeholder; replace with real model outputs in production
+          img.src = `https://picsum.photos/seed/${encodeURIComponent(prompt+'-'+i)}/800/600`;
+          img.className = 'w-full h-40 object-cover';
+          w.appendChild(img);
+          const bar = document.createElement('div');
+          bar.className = 'p-2 flex items-center justify-between bg-black/30';
+          bar.innerHTML = `<div class="text-xs">${prompt.substring(0,30)}...</div>
+                           <div class="flex gap-2">
+                             <a href="${img.src}" download class="px-2 py-1 glass rounded text-xs">Download</a>
+                             <button class="px-2 py-1 glass rounded text-xs previewBtn" data-src="${img.src}">Preview</button>
+                           </div>`;
+          w.appendChild(bar);
+          genResult.appendChild(w);
+        }
+        genResult.classList.remove('hidden');
+        attachPreview();
+      }
+    }, 400);
+  }
+
+  generateBtn.onclick = ()=>{
+    const prompt = document.getElementById('prompt').value.trim() || 'Untitled prompt';
+    const aspect = document.getElementById('aspect').value;
+    const quality = document.getElementById('quality').value;
+    simulateGeneration(prompt, aspect, quality);
+  };
+
+  // Gallery loader
+  const galleryGrid = document.getElementById('galleryGrid');
+  document.getElementById('loadGallery').onclick = ()=>{
+    // sample gallery: mix of Picsum placeholders; replace with your storage URLs
+    galleryGrid.innerHTML = '';
+    for(let i=1;i<=12;i++){
+      const card = document.createElement('div');
+      card.className = 'glass overflow-hidden rounded-lg';
+      const img = document.createElement('img');
+      img.src = `https://picsum.photos/seed/gallery${i}/800/600`;
+      img.alt = 'Gallery image';
+      img.className = 'w-full h-48 object-cover';
+      card.appendChild(img);
+      const footer = document.createElement('div');
+      footer.className = 'p-3 flex items-center justify-between';
+      footer.innerHTML = `<div class="text-sm">Sample Art #${i}</div>
+                          <div class="flex gap-2">
+                            <a href="${img.src}" download class="px-3 py-1 glass rounded text-xs">Download</a>
+                            <button class="px-3 py-1 glass rounded text-xs previewBtn" data-src="${img.src}">Preview</button>
+                          </div>`;
+      card.appendChild(footer);
+      galleryGrid.appendChild(card);
+    }
+    attachPreview();
+    document.getElementById('loadGallery').classList.add('hidden');
+  };
+
+  // Lightbox / preview
+  const light = document.getElementById('lightbox');
+  const lightImg = document.getElementById('lightImg');
+  const lightTitle = document.getElementById('lightTitle');
+  const lightDownload = document.getElementById('lightDownload');
+
+  function attachPreview(){
+    document.querySelectorAll('.previewBtn').forEach(b=>{
+      b.onclick = ()=>{
+        const src = b.dataset.src;
+        lightImg.src = src;
+        lightTitle.textContent = 'Preview';
+        lightDownload.href = src;
+        light.classList.remove('hidden');
+        light.classList.add('flex');
+      };
+    });
+  }
+
+  document.getElementById('closeLight').onclick = ()=>{
+    light.classList.add('hidden');
+    light.classList.remove('flex');
+    lightImg.src = '';
+  };
+
+  // login modal (placeholder)
+  const loginBtn = document.getElementById('openLogin');
+  loginBtn.onclick = ()=>{
+    alert('This demo contains placeholder login. To enable real OAuth login use Firebase/Auth0 and integrate providers.');
+  };
+
+  // small fade-up reveal on scroll
+  const fadeEls = document.querySelectorAll('.fade-up');
+  function reveal(){
+    fadeEls.forEach(el=>{
+      const r = el.getBoundingClientRect();
+      if(r.top < window.innerHeight - 40) el.classList.add('show');
+    });
+  }
+  window.addEventListener('scroll', reveal);
+  reveal();
+
+  // Accessibility: keyboard close lightbox
+  window.addEventListener('keydown', e=>{ if(e.key==='Escape'){ document.getElementById('closeLight').click(); } });
+
+</script>
+</body><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moosisaa Abdurehman AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+</head>
+<body class="bg-gradient-to-r from-gray-900 via-black to-gray-900 text-white font-sans">
+
+  <!-- Navbar -->
+  <nav class="flex items-center justify-between px-10 py-5 bg-opacity-20 backdrop-blur-lg fixed w-full top-0 z-50">
+    <h1 class="text-2xl font-extrabold tracking-wide text-orange-400">Moosisaa.AI</h1>
+    <div class="space-x-6 hidden md:flex">
+      <a href="#features" class="hover:text-orange-400">Features</a>
+      <a href="#wallpapers" class="hover:text-orange-400">Wallpapers</a>
+      <a href="#pricing" class="hover:text-orange-400">Pricing</a>
+      <a href="#contact" class="hover:text-orange-400">Contact</a>
+    </div>
+    <button class="px-5 py-2 rounded-full bg-orange-500 hover:bg-orange-600 transition">Get Started</button>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="flex flex-col md:flex-row items-center justify-between px-10 md:px-20 pt-32 md:pt-40 pb-20">
+    <div class="max-w-xl">
+      <h2 class="text-5xl font-extrabold leading-tight mb-6">Unleash Creativity with <span class="text-orange-400">Moosisaa Abdurehman AI</span></h2>
+      <p class="text-gray-300 mb-6">A next-gen platform like Leonardo AI, where you can create, customize, and download stunning wallpapers, anime art, and AI-powered designs with ease.</p>
+      <button class="px-8 py-3 bg-orange-500 hover:bg-orange-600 rounded-full text-lg font-semibold">Start Creating</button>
+    </div>
+    <div class="mt-10 md:mt-0">
+      <lottie-player src="https://assets1.lottiefiles.com/packages/lf20_u4yrau.json" background="transparent" speed="1" style="width: 400px; height: 400px;" loop autoplay></lottie-player>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="px-10 md:px-20 py-20 bg-gray-950">
+    <h3 class="text-3xl font-bold text-center mb-10">Features</h3>
+    <div class="grid md:grid-cols-3 gap-10">
+      <div class="p-6 bg-gray-800 rounded-2xl shadow-lg hover:shadow-orange-500/30 transition">
+        <h4 class="text-xl font-semibold mb-3">AI Wallpapers</h4>
+        <p class="text-gray-400">Generate 4K wallpapers inspired by Anime, Games, and Movies.</p>
+      </div>
+      <div class="p-6 bg-gray-800 rounded-2xl shadow-lg hover:shadow-orange-500/30 transition">
+        <h4 class="text-xl font-semibold mb-3">Fast & Easy</h4>
+        <p class="text-gray-400">Just one click and get amazing artwork like Leonardo AI.</p>
+      </div>
+      <div class="p-6 bg-gray-800 rounded-2xl shadow-lg hover:shadow-orange-500/30 transition">
+        <h4 class="text-xl font-semibold mb-3">Download Ready</h4>
+        <p class="text-gray-400">Download HD/4K wallpapers instantly to your device.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wallpapers Preview -->
+  <section id="wallpapers" class="px-10 md:px-20 py-20">
+    <h3 class="text-3xl font-bold text-center mb-10">Popular Wallpapers</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <img src="https://wallpaperaccess.com/full/84248.jpg" class="rounded-2xl shadow-lg hover:scale-105 transition cursor-pointer" alt="Naruto">
+      <img src="https://wallpaperaccess.com/full/11207.jpg" class="rounded-2xl shadow-lg hover:scale-105 transition cursor-pointer" alt="Dragon Ball">
+      <img src="https://wallpaperaccess.com/full/34044.jpg" class="rounded-2xl shadow-lg hover:scale-105 transition cursor-pointer" alt="Bleach">
+      <img src="https://wallpaperaccess.com/full/63729.jpg" class="rounded-2xl shadow-lg hover:scale-105 transition cursor-pointer" alt="Demon Slayer">
+    </div>
+    <div class="text-center mt-10">
+      <button class="px-8 py-3 bg-orange-500 hover:bg-orange-600 rounded-full text-lg font-semibold">Explore More</button>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="px-10 md:px-20 py-20 bg-gray-950">
+    <h3 class="text-3xl font-bold text-center mb-10">Pricing</h3>
+    <div class="grid md:grid-cols-3 gap-10">
+      <div class="p-8 bg-gray-800 rounded-2xl shadow-lg text-center">
+        <h4 class="text-xl font-bold mb-4">Free</h4>
+        <p class="text-gray-300 mb-4">Basic Wallpapers</p>
+        <p class="text-3xl font-extrabold mb-6">$0</p>
+        <button class="px-6 py-2 bg-orange-500 rounded-full">Get Started</button>
+      </div>
+      <div class="p-8 bg-orange-500 rounded-2xl shadow-lg text-center scale-105">
+        <h4 class="text-xl font-bold mb-4">Pro</h4>
+        <p class="text-black mb-4">All Anime + Games Wallpapers</p>
+        <p class="text-3xl font-extrabold mb-6">$9/mo</p>
+        <button class="px-6 py-2 bg-black text-white rounded-full">Subscribe</button>
+      </div>
+      <div class="p-8 bg-gray-800 rounded-2xl shadow-lg text-center">
+        <h4 class="text-xl font-bold mb-4">Enterprise</h4>
+        <p class="text-gray-300 mb-4">Commercial License</p>
+        <p class="text-3xl font-extrabold mb-6">$49/mo</p>
+        <button class="px-6 py-2 bg-orange-500 rounded-full">Contact Us</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="px-10 md:px-20 py-10 text-center bg-black">
+    <p class="text-gray-500">© 2025 Moosisaa Abdurehman AI. Built with ❤️ like Leonardo.AI</p>
+  </footer>
+
+</body>
+</html>
+
+</html>
